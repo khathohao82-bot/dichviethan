@@ -486,7 +486,53 @@ function escapeHtml(value) {
 }
 
 function configureRecognition() {
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  function configureRecognition() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    setStatus(
+      "Trình duyệt không hỗ trợ nhận giọng nói.",
+      "Mic không hỗ trợ"
+    );
+    return;
+  }
+
+  state.recognition = new SpeechRecognition();
+
+  state.recognition.lang = "vi-VN";
+  state.recognition.continuous = true;
+  state.recognition.interimResults = true;
+
+  state.recognition.onstart = () => {
+    console.log("Mic started");
+    setStatus("Đang nghe...", "Đang nghe");
+  };
+
+  state.recognition.onresult = (event) => {
+    let text = "";
+
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      text += event.results[i][0].transcript;
+    }
+
+    el.sourceText.value = text;
+  };
+
+  state.recognition.onerror = (event) => {
+    console.error(event.error);
+
+    setStatus(
+      "Lỗi microphone: " + event.error,
+      "Mic lỗi"
+    );
+  };
+
+  state.recognition.onend = () => {
+    console.log("Mic ended");
+  };
+}
 
   if (!SpeechRecognition) {
     el.holdButtons.forEach((button) => {
