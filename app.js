@@ -818,7 +818,6 @@ async function translateWithMyMemory(text, direction) {
 
 async function translateOnline(text, direction) {
   const attempts = [
-    () => translateWithLocalServer(text, direction),
     () => translateWithGooglePublic(text, direction),
     () => translateWithMyMemory(text, direction),
   ];

@@ -1,81 +1,47 @@
-from __future__ import annotations
-
 from pathlib import Path
-
 import streamlit as st
 import streamlit.components.v1 as components
 
-
 APP_DIR = Path(__file__).parent
 
+def load_file(filename):
+    path = APP_DIR / filename
+    return path.read_text(encoding="utf-8")
 
-def read_asset(filename: str) -> str:
-    file_path = APP_DIR / filename
+html = load_file("index.html")
+css = load_file("styles.css")
+js = load_file("app.js")
 
-    if not file_path.exists():
-        return f"<!-- Missing file: {filename} -->"
+html = html.replace(
+    '<link rel="stylesheet" href="styles.css" />',
+    f"<style>{css}</style>"
+)
 
-    return file_path.read_text(encoding="utf-8")
+html = html.replace(
+    '<script src="app.js" defer></script>',
+    f"<script>{js}</script>"
+)
 
+st.set_page_config(
+    page_title="Phiên dịch Việt-Hàn",
+    layout="wide"
+)
 
-def build_static_app() -> str:
-    html = read_asset("index.html")
-    css = read_asset("styles.css")
-    js = read_asset("app.js")
+st.markdown("""
+<style>
+.block-container {
+    padding:0;
+    max-width:100%;
+}
 
-    html = html.replace(
-        '<link rel="stylesheet" href="styles.css" />',
-        f"<style>{css}</style>"
-    )
+header, footer {
+    display:none;
+}
+</style>
+""", unsafe_allow_html=True)
 
-    html = html.replace(
-        '<script src="app.js" defer></script>',
-        f"<script>{js}</script>"
-    )
-
-    return html
-
-
-def main() -> None:
-    st.set_page_config(
-        page_title="Phiên dịch Việt-Hàn",
-        page_icon="🌐",
-        layout="wide"
-    )
-
-    st.markdown(
-        """
-        <style>
-        .block-container {
-            padding-top: 0rem;
-            padding-bottom: 0rem;
-            padding-left: 0rem;
-            padding-right: 0rem;
-            max-width: 100%;
-        }
-
-        iframe {
-            width: 100%;
-        }
-
-        header {
-            visibility: hidden;
-        }
-
-        footer {
-            visibility: hidden;
-        }
-        </style>
-        """,
-        unsafe_allow_html=True
-    )
-
-    components.html(
-        build_static_app(),
-        height=1000,
-        scrolling=True
-    )
-
-
-if __name__ == "__main__":
-    main()
+components.html(
+    html,
+    height=1400,
+    scrolling=True
+)
