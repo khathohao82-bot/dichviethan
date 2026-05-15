@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Phiên dịch Việt-Hàn</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">VI · KO Interpreter</p>
+          <h1>Phiên dịch Việt-Hàn</h1>
+        </div>
+        <div class="status-strip" aria-live="polite">
+          <span id="engineBadge">Phrasebook</span>
+          <span id="micBadge">Mic sẵn sàng</span>
+        </div>
+      </header>
+
+      <section class="workspace" aria-label="Bàn làm việc phiên dịch">
+        <aside class="control-panel">
+          <div class="field-group">
+            <label>Chiều nhập tay</label>
+            <div class="segmented" role="radiogroup" aria-label="Chiều nhập tay">
+              <button class="segment is-active" type="button" data-direction="vi-ko">Việt → Hàn</button>
+              <button class="segment" type="button" data-direction="ko-vi">Hàn → Việt</button>
+            </div>
+          </div>
+
+          <label class="field">
+            <span>Bối cảnh</span>
+            <select id="context">
+              <option value="business">Công việc / họp</option>
+              <option value="factory">Xưởng / nhà máy</option>
+              <option value="travel">Du lịch / nhà hàng</option>
+              <option value="medical">Y tế</option>
+              <option value="daily">Đời sống</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Sắc thái</span>
+            <select id="tone">
+              <option value="polite">Lịch sự tự nhiên</option>
+              <option value="formal">Trang trọng</option>
+              <option value="warm">Thân thiện</option>
+              <option value="direct">Ngắn gọn</option>
+            </select>
+          </label>
+
+          <details class="api-box">
+            <summary>Kết nối AI</summary>
+            <label class="field">
+              <span>API endpoint</span>
+              <input id="apiEndpoint" type="url" placeholder="https://api.openai.com/v1/chat/completions" />
+            </label>
+            <label class="field">
+              <span>API key</span>
+              <input id="apiKey" type="password" autocomplete="off" placeholder="Nhập khóa nếu có" />
+            </label>
+            <label class="field">
+              <span>Model</span>
+              <input id="apiModel" type="text" placeholder="gpt-4o-mini" />
+            </label>
+            <label class="toggle-row">
+              <input id="rememberApi" type="checkbox" />
+              <span>Ghi nhớ trên trình duyệt này</span>
+            </label>
+          </details>
+        </aside>
+
+        <section class="talk-zone">
+          <div class="meter" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <div class="hold-buttons">
+            <button
+              id="holdVietnameseButton"
+              class="hold-button vietnamese"
+              type="button"
+              data-direction="vi-ko"
+              data-speech-language="vi-VN"
+              data-source-label="tiếng Việt"
+              aria-label="Nhấn giữ để nói tiếng Việt"
+            >
+              <span class="mic-icon"></span>
+              <strong>Nói tiếng Việt</strong>
+              <small>Thả ra dịch sang Hàn</small>
+            </button>
+            <button
+              id="holdKoreanButton"
+              class="hold-button korean"
+              type="button"
+              data-direction="ko-vi"
+              data-speech-language="ko-KR"
+              data-source-label="tiếng Hàn"
+              aria-label="Nhấn giữ để nói tiếng Hàn"
+            >
+              <span class="mic-icon"></span>
+              <strong>Nói tiếng Hàn</strong>
+              <small>Thả ra dịch sang Việt</small>
+            </button>
+          </div>
+          <p id="liveStatus" class="live-status">Sẵn sàng nhận giọng nói.</p>
+        </section>
+
+        <section class="result-panel">
+          <label class="text-field">
+            <span>Nguyên văn</span>
+            <textarea id="sourceText" rows="7" placeholder="Giọng nói sẽ hiện ở đây. Bạn cũng có thể nhập rồi bấm Dịch ngay."></textarea>
+          </label>
+
+          <div class="action-row">
+            <button id="translateButton" class="primary-action" type="button">Dịch ngay</button>
+            <button id="clearButton" class="secondary-action" type="button">Xóa</button>
+          </div>
+
+          <div class="translation-card" aria-live="polite">
+            <div class="card-heading">
+              <span>Bản dịch</span>
+              <div>
+                <button id="speakButton" class="icon-button" type="button" title="Đọc bản dịch" aria-label="Đọc bản dịch"></button>
+                <button id="copyButton" class="icon-button copy" type="button" title="Sao chép bản dịch" aria-label="Sao chép bản dịch"></button>
+              </div>
+            </div>
+            <p id="translationText" class="translation-text">Bản dịch sẽ xuất hiện sau khi bạn thả nút nói.</p>
+          </div>
+
+          <div class="note-card">
+            <span>Ghi chú văn hóa</span>
+            <p id="culturalNote">Ứng dụng sẽ ưu tiên kính ngữ, chức danh và cách nói mềm phù hợp văn hóa Việt-Hàn.</p>
+          </div>
+        </section>
+      </section>
+
+      <section class="quick-phrases" aria-label="Câu thường dùng">
+        <button type="button" data-phrase="Xin chào, rất vui được gặp anh chị.">Xin chào</button>
+        <button type="button" data-phrase="Vui lòng nói chậm hơn một chút được không?">Nói chậm hơn</button>
+        <button type="button" data-phrase="Chúng tôi cần giao hàng đúng hạn.">Giao hàng đúng hạn</button>
+        <button type="button" data-phrase="Có vấn đề về chất lượng, vui lòng kiểm tra lại giúp tôi.">Vấn đề chất lượng</button>
+        <button type="button" data-phrase="Tôi không ăn được cay.">Không ăn cay</button>
+      </section>
+
+      <section class="history-panel">
+        <div class="section-heading">
+          <h2>Lịch sử phiên dịch</h2>
+          <button id="clearHistoryButton" type="button">Dọn lịch sử</button>
+        </div>
+        <div id="historyList" class="history-list">
+          <p class="empty-history">Chưa có lượt dịch nào.</p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
